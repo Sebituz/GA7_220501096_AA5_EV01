@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 24px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      padding: 16px;
+      border-radius: 8px;
+      max-width: 380px;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0 4px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .link {
+      margin-top: 12px;
+      display: block;
+    }
+
+    pre {
+      background: #f7f7f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow: auto;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Iniciar sesión</h1>
+  <div class="card">
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="user@example.com" required>
+
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" placeholder="******" required>
+
+    <button id="btnLogin">Entrar</button>
+
+    <a class="link" href="/register.html">¿No tienes cuenta? regístrate</a>
+
+    <pre id="out">...</pre>
+  </div>
+
+  <script>
+    async function callApi(path, body) {
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const text = await res.text();
+      let data; try { data = JSON.parse(text); } catch { data = { raw: text }; }
+      return { status: res.status, data };
+    }
+
+    document.getElementById('btnLogin').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const out = document.getElementById('out');
+      if (!email || !password) {
+        out.textContent = 'Completa email y contraseña.';
+        return;
+      }
+      out.textContent = 'Cargando...';
+      const result = await callApi('/api/auth/login', { email, password });
+      out.textContent = JSON.stringify(result, null, 2);
+    });
+  </script>
+</body>
+
+</html>
